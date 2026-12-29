@@ -1,0 +1,26 @@
+<ui-glass-card title="Market &amp; news intelligence">
+  <div card-actions>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </div>
+
+  <ul class="news-list">
+    @for (item of news(); track item.id) {
+      <li class="news-list__item">
+        <div class="news-list__row">
+          <ui-badge [tone]="tone(item.sentiment)">{{ item.sentiment }}</ui-badge>
+          @if (item.symbol) {
+            <span class="news-list__symbol">{{ item.symbol }}</span>
+          }
+          <span class="news-list__time">{{ item.publishedAt | date: 'MMM d, h:mm a' }}</span>
+        </div>
+        <p class="news-list__headline">{{ item.headline }}</p>
+        <p class="news-list__summary">{{ item.summary }}</p>
+        <p class="news-list__source">{{ item.source }}</p>
+      </li>
+    }
+  </ul>
+</ui-glass-card>

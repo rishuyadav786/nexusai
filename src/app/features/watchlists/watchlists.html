@@ -1,0 +1,99 @@
+<div class="watchlists">
+  <header class="watchlists__header">
+    <div>
+      <h1>Watchlists</h1>
+      <p>Organize symbols you're tracking, priced from {{ isLive() ? 'a live market feed' : 'the sample market dataset' }}.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  <ui-glass-card title="New watchlist">
+    <div class="watchlists__create">
+      <input
+        type="text"
+        placeholder="e.g. IT Sector Watch"
+        class="watchlists__create-input"
+        [value]="newListName()"
+        (input)="newListName.set($any($event.target).value)"
+      />
+      <ui-button [loading]="creating()" (click)="createList()">Create</ui-button>
+    </div>
+  </ui-glass-card>
+
+  @if (!loading() && lists().length === 0) {
+    <ui-glass-card>
+      <ui-empty-state icon="bookmark" title="No watchlists yet" description="Create your first watchlist above to start tracking symbols." />
+    </ui-glass-card>
+  } @else if (activeList()) {
+    <ui-glass-card>
+      <div class="watchlists__tabs-row">
+        <ui-segmented [options]="tabs()" [value]="activeId() ?? ''" (valueChange)="activeId.set($event)" />
+        <button type="button" class="watchlists__delete-list" (click)="removeList(activeList()!.id)">
+          <ui-icon name="x" [size]="13" />
+          Delete this list
+        </button>
+      </div>
+
+      <hr class="glass-divider" />
+
+      <div class="watchlists__add">
+        <ui-field label="Add a symbol">
+          <select [value]="addSymbol()" (change)="addSymbol.set($any($event.target).value)">
+            <option value="">Select a stock…</option>
+            @for (s of stocks(); track s.symbol) {
+              <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+            }
+          </select>
+        </ui-field>
+        <ui-button (click)="addItem()">Add to list</ui-button>
+      </div>
+      @if (addError()) {
+        <p class="watchlists__error">{{ addError() }}</p>
+      }
+
+      @if (activeList()!.items.length === 0) {
+        <ui-empty-state icon="bookmark" title="This watchlist is empty" description="Add a symbol above to start tracking it here." />
+      } @else {
+        <table class="watchlists__table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th class="num">Price</th>
+              <th class="num">Change</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of activeList()!.items; track item.id) {
+              <tr>
+                <td>
+                  <a class="stock-row-link" routerLink="/fundamentals" [queryParams]="{ symbol: item.symbol, name: item.name, source: 'covered' }">
+                    <p class="watchlists__symbol">{{ item.symbol }}</p>
+                    <p class="watchlists__name">{{ item.name }}</p>
+                  </a>
+                </td>
+                <td class="num tabular">{{ item.price !== null ? '₹' + (item.price | number: '1.2-2') : '—' }}</td>
+                <td class="num tabular" [class.is-up]="(item.changePct ?? 0) >= 0" [class.is-down]="(item.changePct ?? 0) < 0">
+                  @if (item.changePct !== null) {
+                    {{ item.changePct > 0 ? '+' : '' }}{{ item.changePct | number: '1.2-2' }}%
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="watchlists__row-actions">
+                  <button type="button" class="watchlists__icon-btn" (click)="removeItem(item.id)" aria-label="Remove">
+                    <ui-icon name="x" [size]="14" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ui-glass-card>
+  }
+</div>

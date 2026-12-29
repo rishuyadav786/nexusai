@@ -1,0 +1,80 @@
+<div class="alerts">
+  <header class="alerts__header">
+    <div>
+      <h1>Alerts</h1>
+      <p>Define price and move conditions on covered symbols. Alerts are checked against the sample market dataset, not a live feed.</p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <ui-glass-card title="New alert">
+    <div class="alerts__add">
+      <ui-field label="Symbol">
+        <select [value]="symbol()" (change)="symbol.set($any($event.target).value)">
+          <option value="">Select a stock…</option>
+          @for (s of stocks(); track s.symbol) {
+            <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+          }
+        </select>
+      </ui-field>
+      <ui-field label="Condition">
+        <select [value]="conditionType()" (change)="conditionType.set($any($event.target).value)">
+          <option value="price_above">Price above</option>
+          <option value="price_below">Price below</option>
+          <option value="percent_move">Move of at least (%)</option>
+        </select>
+      </ui-field>
+      <ui-field [label]="conditionType() === 'percent_move' ? 'Threshold (%)' : 'Threshold (₹)'">
+        <input type="number" placeholder="e.g. 1500" [value]="threshold() ?? ''" (input)="threshold.set(toNum($event))" />
+      </ui-field>
+      <ui-button [loading]="creating()" (click)="create()">Create alert</ui-button>
+    </div>
+    @if (createError()) {
+      <p class="alerts__error">{{ createError() }}</p>
+    }
+  </ui-glass-card>
+
+  <ui-glass-card title="Your alerts">
+    @if (!loading() && alerts().length === 0) {
+      <ui-empty-state icon="bell" title="No alerts yet" description="Create an alert above to get notified when a condition is met." />
+    } @else {
+      <table class="alerts__table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Condition</th>
+            <th class="num">Current price</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of alerts(); track a.id) {
+            <tr>
+              <td>
+                <p class="alerts__symbol">{{ a.symbol }}</p>
+                <p class="alerts__name">{{ a.name }}</p>
+              </td>
+              <td>
+                {{ conditionLabel(a.conditionType) }}
+                {{ a.conditionType === 'percent_move' ? a.threshold + '%' : '₹' + (a.threshold | number: '1.2-2') }}
+              </td>
+              <td class="num tabular">{{ a.currentPrice !== null ? '₹' + (a.currentPrice | number: '1.2-2') : '—' }}</td>
+              <td>
+                <ui-badge [tone]="statusTone(a.status)">{{ a.status }}</ui-badge>
+              </td>
+              <td class="alerts__row-actions">
+                <button type="button" class="alerts__icon-btn" (click)="toggleStatus(a)" [attr.aria-label]="a.status === 'disabled' ? 'Enable' : 'Disable'">
+                  <ui-icon [name]="a.status === 'disabled' ? 'check' : 'minus'" [size]="14" />
+                </button>
+                <button type="button" class="alerts__icon-btn alerts__icon-btn--danger" (click)="remove(a.id)" aria-label="Delete">
+                  <ui-icon name="x" [size]="14" />
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </ui-glass-card>
+</div>

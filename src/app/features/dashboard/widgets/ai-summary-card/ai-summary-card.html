@@ -1,0 +1,26 @@
+<ui-glass-card>
+  <div class="ai-summary">
+    <div class="ai-summary__icon">
+      <ui-icon name="sparkles" [size]="20" />
+    </div>
+    <div class="ai-summary__body">
+      <div class="ai-summary__title-row">
+        <h3>AI market summary</h3>
+        @if (isLive()) {
+          <ui-live-badge />
+        } @else {
+          <ui-demo-badge />
+        }
+      </div>
+      @if (loading()) {
+        <p class="ai-summary__status">Generating today's summary…</p>
+      } @else if (unavailable()) {
+        <p class="ai-summary__status">AI features aren't configured on this backend yet.</p>
+      } @else if (summary()) {
+        <p>{{ summary() }}</p>
+      } @else {
+        <p class="ai-summary__status">Unable to generate a summary right now.</p>
+      }
+    </div>
+  </div>
+</ui-glass-card>

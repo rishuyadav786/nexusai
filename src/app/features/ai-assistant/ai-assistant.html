@@ -1,0 +1,70 @@
+<div class="ai-chat">
+  <header class="ai-chat__header">
+    <div>
+      <h1>AI Assistant</h1>
+      <p class="ai-chat__subtitle">
+        Ask about the covered stocks, sectors, or news — answers are grounded only in this app's sample dataset.
+      </p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <div class="ai-chat__card glass-panel">
+    <div class="ai-chat__messages" #messageList>
+      @if (messages().length === 0) {
+        <div class="ai-chat__empty">
+          <div class="ai-chat__empty-icon">
+            <ui-icon name="bot" [size]="26" [strokeWidth]="1.5" />
+          </div>
+          <p>Ask me anything about the covered stocks, sectors, or news.</p>
+          <div class="ai-chat__suggestions">
+            @for (s of suggestions; track s) {
+              <button type="button" class="ai-chat__suggestion" (click)="send(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (m of messages(); track $index) {
+        <div
+          class="ai-chat__row"
+          [class.ai-chat__row--user]="m.role === 'user'"
+        >
+          <div class="ai-chat__bubble" [class.ai-chat__bubble--user]="m.role === 'user'" [class.ai-chat__bubble--error]="m.error">
+            <p>{{ m.content }}</p>
+          </div>
+        </div>
+      }
+
+      @if (sending()) {
+        <div class="ai-chat__row">
+          <div class="ai-chat__bubble ai-chat__bubble--typing">
+            <span class="ai-chat__dot"></span>
+            <span class="ai-chat__dot"></span>
+            <span class="ai-chat__dot"></span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <form class="ai-chat__input-row" (submit)="$event.preventDefault(); send()">
+    <input
+      type="text"
+      class="ai-chat__input"
+      placeholder="Ask about a stock, sector, or your watchlist…"
+      [value]="draft()"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+      [disabled]="sending()"
+    />
+    <ui-button type="submit" [disabled]="sending() || !draft().trim()">
+      <ui-icon name="arrow-right" [size]="16" />
+    </ui-button>
+  </form>
+
+  <p class="ai-chat__disclaimer">
+    Responses are generated from a fixed sample dataset and may be incomplete or wrong. Not investment advice —
+    NEXUS AI is not a licensed financial advisor.
+  </p>
+</div>

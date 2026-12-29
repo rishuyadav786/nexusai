@@ -1,0 +1,45 @@
+<div class="heatmaps">
+  <header class="heatmaps__header">
+    <div>
+      <h1>Market Heatmaps</h1>
+      <p>Tile size reflects market cap; color reflects today's change.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  <ui-glass-card>
+    @if (sectorGroups().length === 0) {
+      <ui-empty-state icon="layout" title="No data" description="No stocks available to map." />
+    } @else {
+      <div class="heatmaps__legend">
+        <span>Loss</span>
+        <div class="heatmaps__legend-bar"></div>
+        <span>Gain</span>
+      </div>
+
+      @for (group of sectorGroups(); track group.sector) {
+        <div class="heatmaps__sector">
+          <p class="heatmaps__sector-label">{{ group.sector }}</p>
+          <div class="heatmaps__row">
+            @for (stock of group.stocks; track stock.symbol) {
+              <a
+                class="heatmaps__tile"
+                routerLink="/fundamentals"
+                [queryParams]="{ symbol: stock.symbol, name: stock.name, source: 'covered' }"
+                [style.flex-grow]="tileGrow(stock)"
+                [style.background]="tileColor(stock.changePct)"
+              >
+                <p class="heatmaps__tile-symbol">{{ stock.symbol }}</p>
+                <p class="heatmaps__tile-change">{{ stock.changePct > 0 ? '+' : '' }}{{ stock.changePct | number: '1.1-1' }}%</p>
+              </a>
+            }
+          </div>
+        </div>
+      }
+    }
+  </ui-glass-card>
+</div>

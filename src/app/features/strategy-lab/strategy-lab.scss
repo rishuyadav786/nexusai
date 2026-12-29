@@ -1,0 +1,130 @@
+.strategy-lab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1100px;
+}
+
+.strategy-lab__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  h1 {
+    font-size: 22px;
+  }
+  p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--text-tertiary);
+    max-width: 620px;
+  }
+}
+
+.strategy-lab__form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: var(--space-3);
+  align-items: end;
+
+  ui-button {
+    height: 44px;
+  }
+}
+
+.strategy-lab__error {
+  margin-top: var(--space-3);
+  font-size: 12.5px;
+  color: var(--loss);
+}
+
+.strategy-lab__stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.strategy-lab__stats > div {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.strategy-lab__stat-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.strategy-lab__stat-value {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.strategy-lab__equity-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.strategy-lab__equity ui-sparkline {
+  display: block;
+  width: 100%;
+}
+
+.strategy-lab__equity svg {
+  width: 100%;
+}
+
+.strategy-lab__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+    padding: 0 var(--space-2) var(--space-2);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 13px;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num {
+    text-align: right;
+  }
+}
+
+.is-up {
+  color: var(--gain);
+}
+.is-down {
+  color: var(--loss);
+}
+
+@media (max-width: 860px) {
+  .strategy-lab__form {
+    grid-template-columns: 1fr;
+  }
+  .strategy-lab__stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

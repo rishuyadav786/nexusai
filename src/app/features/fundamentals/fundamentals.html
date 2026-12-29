@@ -1,0 +1,268 @@
+<div class="fundamentals">
+  <header class="fundamentals__header">
+    <div>
+      <h1>Fundamentals</h1>
+      <p>Financial ratios, growth trends, and AI-generated research for the covered stock universe.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  <ui-glass-card>
+    <ui-field label="Symbol">
+      <select (change)="onSymbolChange($any($event.target).value)">
+        @for (s of stocks(); track s.symbol) {
+          <option [value]="s.symbol" [selected]="s.symbol === symbol()">{{ s.symbol }} — {{ s.name }}</option>
+        }
+      </select>
+    </ui-field>
+  </ui-glass-card>
+
+  @if (quoteLoading()) {
+    <ui-glass-card>
+      <p class="fundamentals__ai-note">Looking up live data…</p>
+    </ui-glass-card>
+  } @else if (quoteError()) {
+    <ui-glass-card>
+      <ui-empty-state icon="alert" title="No live match" [description]="quoteError()!" />
+    </ui-glass-card>
+  } @else if (liveQuote()) {
+    <ui-glass-card [title]="liveQuote()!.name" [subtitle]="liveQuote()!.sector">
+      <div card-actions>
+        <ui-live-badge />
+      </div>
+      <p class="fundamentals__price tabular">
+        ₹{{ liveQuote()!.price | number: '1.2-2' }}
+        <span [class.is-up]="liveQuote()!.changePct >= 0" [class.is-down]="liveQuote()!.changePct < 0">
+          {{ liveQuote()!.changePct > 0 ? '+' : '' }}{{ liveQuote()!.changePct | number: '1.2-2' }}%
+        </span>
+      </p>
+      <div class="fundamentals__stats">
+        @if (liveQuote()!.marketCapCr !== null) {
+          <div class="fundamentals__stat">
+            <p class="fundamentals__stat-label">Market cap</p>
+            <p class="fundamentals__stat-value">₹{{ liveQuote()!.marketCapCr | number: '1.0-0' }} Cr</p>
+          </div>
+        }
+        @if (liveQuote()!.pe !== null) {
+          <div class="fundamentals__stat">
+            <p class="fundamentals__stat-label">P/E</p>
+            <p class="fundamentals__stat-value">{{ liveQuote()!.pe | number: '1.1-1' }}</p>
+          </div>
+        }
+        @if (liveQuote()!.yearHigh !== null) {
+          <div class="fundamentals__stat">
+            <p class="fundamentals__stat-label">52-week high</p>
+            <p class="fundamentals__stat-value">₹{{ liveQuote()!.yearHigh | number: '1.2-2' }}</p>
+          </div>
+        }
+        @if (liveQuote()!.yearLow !== null) {
+          <div class="fundamentals__stat">
+            <p class="fundamentals__stat-label">52-week low</p>
+            <p class="fundamentals__stat-value">₹{{ liveQuote()!.yearLow | number: '1.2-2' }}</p>
+          </div>
+        }
+      </div>
+      <p class="fundamentals__ai-note">
+        This company isn't in the curated research universe, so detailed ratios, quarterly history, charting, and AI
+        analysis aren't available for it yet — this is a live quick quote only.
+      </p>
+    </ui-glass-card>
+  } @else if (!selectedStock()) {
+    <ui-glass-card>
+      <ui-empty-state icon="book" title="No data" description="Select a stock above to view its fundamentals." />
+    </ui-glass-card>
+  } @else {
+    <ui-glass-card [title]="selectedStock()!.name" [subtitle]="selectedStock()!.sector">
+      <div card-actions>
+        <p class="fundamentals__price tabular">
+          ₹{{ selectedStock()!.price | number: '1.2-2' }}
+          <span [class.is-up]="selectedStock()!.changePct >= 0" [class.is-down]="selectedStock()!.changePct < 0">
+            {{ selectedStock()!.changePct > 0 ? '+' : '' }}{{ selectedStock()!.changePct | number: '1.2-2' }}%
+          </span>
+        </p>
+      </div>
+
+      <div class="fundamentals__stats">
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">Market cap</p>
+          <p class="fundamentals__stat-value">₹{{ selectedStock()!.marketCapCr | number: '1.0-0' }} Cr</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">P/E</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.pe | number: '1.1-1' }}</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">P/B</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.pb | number: '1.1-1' }}</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">EPS</p>
+          <p class="fundamentals__stat-value">₹{{ selectedStock()!.eps | number: '1.1-1' }}</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">ROE</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.roe | number: '1.1-1' }}%</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">ROCE</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.roce | number: '1.1-1' }}%</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">Debt / Equity</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.debtToEquity | number: '1.2-2' }}</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">Dividend yield</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.dividendYieldPct | number: '1.1-1' }}%</p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">Revenue growth</p>
+          <p class="fundamentals__stat-value" [class.is-up]="selectedStock()!.revenueGrowthPct >= 0" [class.is-down]="selectedStock()!.revenueGrowthPct < 0">
+            {{ selectedStock()!.revenueGrowthPct > 0 ? '+' : '' }}{{ selectedStock()!.revenueGrowthPct | number: '1.1-1' }}%
+          </p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">Profit growth</p>
+          <p class="fundamentals__stat-value" [class.is-up]="selectedStock()!.profitGrowthPct >= 0" [class.is-down]="selectedStock()!.profitGrowthPct < 0">
+            {{ selectedStock()!.profitGrowthPct > 0 ? '+' : '' }}{{ selectedStock()!.profitGrowthPct | number: '1.1-1' }}%
+          </p>
+        </div>
+        <div class="fundamentals__stat">
+          <p class="fundamentals__stat-label">RSI (14)</p>
+          <p class="fundamentals__stat-value">{{ selectedStock()!.rsi | number: '1.0-0' }}</p>
+        </div>
+      </div>
+    </ui-glass-card>
+
+    <ui-glass-card title="Quarterly performance" subtitle="Last 6 quarters, ₹ crore">
+      <div class="fundamentals__quarters">
+        <div class="fundamentals__bars">
+          <p class="fundamentals__bars-label">Revenue</p>
+          <div class="fundamentals__bar-row">
+            @for (v of selectedStock()!.quarterlyRevenueCr; track $index) {
+              <div class="fundamentals__bar-col">
+                <div class="fundamentals__bar fundamentals__bar--revenue" [style.height.%]="barHeight(v, selectedStock()!.quarterlyRevenueCr)"></div>
+                <span class="fundamentals__bar-tick">{{ quarterLabels[$index] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="fundamentals__bars">
+          <p class="fundamentals__bars-label">Net profit</p>
+          <div class="fundamentals__bar-row">
+            @for (v of selectedStock()!.quarterlyProfitCr; track $index) {
+              <div class="fundamentals__bar-col">
+                <div class="fundamentals__bar fundamentals__bar--profit" [style.height.%]="barHeight(v, selectedStock()!.quarterlyProfitCr)"></div>
+                <span class="fundamentals__bar-tick">{{ quarterLabels[$index] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </ui-glass-card>
+
+    <ui-glass-card [title]="selectedStock()!.symbol + ' price chart'" subtitle="Daily candlestick history, with volume.">
+      <div card-actions>
+        @if (latestCandle(); as c) {
+          <p class="fundamentals__ai-note tabular">
+            O {{ c.open | number: '1.2-2' }} · H {{ c.high | number: '1.2-2' }} · L {{ c.low | number: '1.2-2' }} · C
+            <span [class.is-up]="c.close >= c.open" [class.is-down]="c.close < c.open">{{ c.close | number: '1.2-2' }}</span>
+          </p>
+        }
+      </div>
+
+      @if (candles().length === 0) {
+        <ui-empty-state icon="candles" title="No candle data" description="This symbol has no price history available." />
+      } @else {
+        <app-candlestick-chart [data]="candles()" />
+      }
+    </ui-glass-card>
+
+    <ui-glass-card title="AI stock analysis" subtitle="Grounded only in this stock's sample data — not investment advice.">
+      <div card-actions>
+        <ui-button [loading]="analysisLoading()" (click)="runAnalysis()">
+          {{ analysis() ? 'Re-run analysis' : 'Run AI analysis' }}
+        </ui-button>
+      </div>
+
+      @if (analysisUnavailable()) {
+        <p class="fundamentals__ai-note">AI features aren't configured on this backend yet — add AWS Bedrock credentials in backend/.env to enable this.</p>
+      } @else if (analysisError()) {
+        <p class="fundamentals__ai-error">{{ analysisError() }}</p>
+      } @else if (!analysis() && !analysisLoading()) {
+        <ui-empty-state icon="cpu" title="No analysis yet" description="Run the AI analysis engine to get a signal, scores, and key factors for this stock." />
+      } @else if (analysisLoading()) {
+        <p class="fundamentals__ai-note">Analyzing…</p>
+      } @else if (analysis()) {
+        <div class="fundamentals__signal-row">
+          <ui-badge [tone]="tone(analysis()!.signal)" class="fundamentals__signal-badge">{{ analysis()!.signal }}</ui-badge>
+          <span class="fundamentals__confidence">{{ analysis()!.confidence }}% confidence</span>
+          @if (analysis()!.dataSufficiency === 'limited') {
+            <span class="fundamentals__limited">
+              <ui-icon name="alert" [size]="13" />
+              Limited data
+            </span>
+          }
+        </div>
+
+        <div class="fundamentals__scores">
+          <div class="fundamentals__score">
+            <p class="fundamentals__score-label">Technical</p>
+            <p class="fundamentals__score-value">{{ analysis()!.technicalScore }}</p>
+          </div>
+          <div class="fundamentals__score">
+            <p class="fundamentals__score-label">Fundamental</p>
+            <p class="fundamentals__score-value">{{ analysis()!.fundamentalScore }}</p>
+          </div>
+          <div class="fundamentals__score">
+            <p class="fundamentals__score-label">Sentiment</p>
+            <p class="fundamentals__score-value">{{ analysis()!.sentimentScore }}</p>
+          </div>
+          <div class="fundamentals__score">
+            <p class="fundamentals__score-label">Risk</p>
+            <p class="fundamentals__score-value">{{ analysis()!.riskScore }}</p>
+          </div>
+        </div>
+
+        <p class="fundamentals__summary">{{ analysis()!.summary }}</p>
+
+        <div class="fundamentals__factors">
+          <div>
+            <p class="fundamentals__factors-label is-up">Bullish factors</p>
+            <ul>
+              @for (f of analysis()!.bullishFactors; track f) {
+                <li>{{ f }}</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="fundamentals__factors-label is-down">Bearish factors</p>
+            <ul>
+              @for (f of analysis()!.bearishFactors; track f) {
+                <li>{{ f }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="fundamentals__levels">
+          <p><strong>Support:</strong> {{ analysis()!.supportLevels.join(', ') }}</p>
+          <p><strong>Resistance:</strong> {{ analysis()!.resistanceLevels.join(', ') }}</p>
+        </div>
+
+        <div class="fundamentals__invalidation">
+          <p class="fundamentals__factors-label">Invalidation conditions</p>
+          <ul>
+            @for (c of analysis()!.invalidationConditions; track c) {
+              <li>{{ c }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </ui-glass-card>
+  }
+</div>

@@ -1,0 +1,50 @@
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1100px;
+}
+
+.charts__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  h1 {
+    font-size: 22px;
+  }
+  p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--text-tertiary);
+  }
+}
+
+.charts__controls {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+
+  ui-field {
+    min-width: 240px;
+  }
+}
+
+.charts__latest {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+
+  span {
+    font-weight: 700;
+  }
+}
+
+.is-up {
+  color: var(--gain);
+}
+.is-down {
+  color: var(--loss);
+}

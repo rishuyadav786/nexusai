@@ -1,0 +1,19 @@
+<ui-glass-card title="Latest AI signals">
+  <div card-actions>
+    <ui-demo-badge />
+  </div>
+
+  <ul class="signals">
+    @for (s of signals; track s.symbol) {
+      <li class="signals__item">
+        <a class="stock-row-link signals__info" routerLink="/fundamentals" [queryParams]="{ symbol: s.symbol, source: 'covered' }">
+          <p class="signals__symbol">{{ s.symbol }}</p>
+          <p class="signals__name">Confidence {{ s.confidence }}%</p>
+        </a>
+        <ui-badge [tone]="tone(s.signal)">{{ s.signal }}</ui-badge>
+      </li>
+    }
+  </ul>
+
+  <a routerLink="/ai-assistant" class="signals__link">Open AI assistant →</a>
+</ui-glass-card>

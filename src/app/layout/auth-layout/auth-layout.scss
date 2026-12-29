@@ -1,0 +1,35 @@
+.auth-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) var(--space-4);
+  gap: var(--space-6);
+}
+
+.auth-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+
+  strong {
+    color: var(--accent-400);
+  }
+}
+
+.auth-shell__panel {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-shell__footer {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  text-align: center;
+}

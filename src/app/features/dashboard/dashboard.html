@@ -1,0 +1,26 @@
+<div class="dashboard">
+  <header class="dashboard__header">
+    <div>
+      <h1>Good to see you, {{ firstName() }}</h1>
+      <p class="dashboard__status">
+        <span class="dashboard__status-dot"></span>
+        NSE &amp; BSE market open · Updated moments ago
+      </p>
+    </div>
+  </header>
+
+  <app-market-strip />
+
+  <div class="dashboard__grid">
+    <div class="dashboard__col dashboard__col--main">
+      <app-ai-summary-card />
+      <app-movers-card />
+      <app-news-widget />
+    </div>
+    <div class="dashboard__col dashboard__col--side">
+      <app-portfolio-widget />
+      <app-watchlist-widget />
+      <app-signals-widget />
+    </div>
+  </div>
+</div>

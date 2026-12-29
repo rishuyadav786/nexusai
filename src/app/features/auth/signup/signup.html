@@ -1,0 +1,51 @@
+<div class="auth-card glass-panel--raised fade-in-up">
+  <h1>Create your account</h1>
+  <p class="auth-card__subtitle">Start researching NSE &amp; BSE stocks with AI-powered insight.</p>
+
+  @if (serverError()) {
+    <div class="auth-card__alert">
+      <ui-icon name="alert" [size]="15" />
+      {{ serverError() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-card__form">
+    <ui-field label="Full name" [error]="name.touched && name.invalid ? 'Enter your name.' : null">
+      <ui-icon name="user" [size]="16" />
+      <input type="text" formControlName="name" placeholder="Ada Lovelace" autocomplete="name" />
+    </ui-field>
+
+    <ui-field label="Email address" [error]="email.touched && email.invalid ? 'Enter a valid email address.' : null">
+      <ui-icon name="mail" [size]="16" />
+      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+    </ui-field>
+
+    <ui-field label="Password" [error]="password.touched && password.invalid ? 'Use at least 8 characters.' : null">
+      <ui-icon name="lock" [size]="16" />
+      <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="••••••••" autocomplete="new-password" />
+      <button type="button" class="auth-card__eye" (click)="showPassword.set(!showPassword())" tabindex="-1">
+        <ui-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16" />
+      </button>
+    </ui-field>
+
+    <ui-field
+      label="Confirm password"
+      [error]="confirmPassword.touched && (confirmPassword.invalid || form.hasError('mismatch')) ? 'Passwords do not match.' : null"
+    >
+      <ui-icon name="lock" [size]="16" />
+      <input [type]="showPassword() ? 'text' : 'password'" formControlName="confirmPassword" placeholder="••••••••" autocomplete="new-password" />
+    </ui-field>
+
+    <ui-button type="submit" size="lg" [loading]="loading()" style="width: 100%">
+      Create account
+    </ui-button>
+  </form>
+
+  <p class="auth-card__footer">
+    Already have an account? <a routerLink="/login" class="auth-card__link">Sign in</a>
+  </p>
+
+  <p class="auth-card__demo-note">
+    Your account is real and backend-persisted. Market data is sourced from a live provider where configured and clearly labeled sample data otherwise — never treat either as investment advice.
+  </p>
+</div>

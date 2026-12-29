@@ -1,0 +1,104 @@
+<div class="strategy-lab">
+  <header class="strategy-lab__header">
+    <div>
+      <h1>Strategy Lab</h1>
+      <p>Backtest a simple moving-average crossover rule against sample daily history. Simulated, not real market history — never a guarantee of future results.</p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <ui-glass-card title="Moving-average crossover backtest">
+    <div class="strategy-lab__form">
+      <ui-field label="Symbol">
+        <select [value]="symbol()" (change)="symbol.set($any($event.target).value)">
+          <option value="">Select a stock…</option>
+          @for (s of stocks(); track s.symbol) {
+            <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+          }
+        </select>
+      </ui-field>
+      <ui-field label="Fast MA (days)">
+        <input type="number" [value]="fastPeriod() ?? ''" (input)="fastPeriod.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Slow MA (days)">
+        <input type="number" [value]="slowPeriod() ?? ''" (input)="slowPeriod.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Starting capital (₹)">
+        <input type="number" [value]="initialCapital() ?? ''" (input)="initialCapital.set(toNum($event))" />
+      </ui-field>
+      <ui-button [loading]="running()" (click)="run()">Run backtest</ui-button>
+    </div>
+    @if (error()) {
+      <p class="strategy-lab__error">{{ error() }}</p>
+    }
+  </ui-glass-card>
+
+  @if (!result() && !running()) {
+    <ui-glass-card>
+      <ui-empty-state icon="flask" title="No backtest yet" description="Configure the parameters above and run a backtest to see results." />
+    </ui-glass-card>
+  } @else if (result(); as r) {
+    <ui-glass-card title="Results">
+      <div class="strategy-lab__stats">
+        <div>
+          <p class="strategy-lab__stat-label">Total return</p>
+          <p class="strategy-lab__stat-value" [class.is-up]="r.totalReturnPct >= 0" [class.is-down]="r.totalReturnPct < 0">
+            {{ r.totalReturnPct >= 0 ? '+' : '' }}{{ r.totalReturnPct | number: '1.1-1' }}%
+          </p>
+        </div>
+        <div>
+          <p class="strategy-lab__stat-label">Final equity</p>
+          <p class="strategy-lab__stat-value">₹{{ r.finalEquity | number: '1.0-0' }}</p>
+        </div>
+        <div>
+          <p class="strategy-lab__stat-label">Max drawdown</p>
+          <p class="strategy-lab__stat-value is-down">{{ r.maxDrawdownPct | number: '1.1-1' }}%</p>
+        </div>
+        <div>
+          <p class="strategy-lab__stat-label">Trades</p>
+          <p class="strategy-lab__stat-value">{{ r.numTrades }}</p>
+        </div>
+        <div>
+          <p class="strategy-lab__stat-label">Win rate</p>
+          <p class="strategy-lab__stat-value">{{ r.winRate | number: '1.0-0' }}%</p>
+        </div>
+      </div>
+
+      <div class="strategy-lab__equity">
+        <p class="strategy-lab__equity-label">Equity curve</p>
+        <ui-sparkline [data]="equitySeries()" [width]="640" [height]="140" />
+      </div>
+    </ui-glass-card>
+
+    <ui-glass-card title="Trade log">
+      @if (r.trades.length === 0) {
+        <ui-empty-state icon="flask" title="No trades" description="No crossover signals fired for this symbol and period combination." />
+      } @else {
+        <table class="strategy-lab__table">
+          <thead>
+            <tr>
+              <th>Entry</th>
+              <th class="num">Entry price</th>
+              <th>Exit</th>
+              <th class="num">Exit price</th>
+              <th class="num">P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of r.trades; track $index) {
+              <tr>
+                <td>{{ t.entryDate | date: 'mediumDate' }}</td>
+                <td class="num tabular">₹{{ t.entryPrice | number: '1.2-2' }}</td>
+                <td>{{ t.exitDate | date: 'mediumDate' }}</td>
+                <td class="num tabular">₹{{ t.exitPrice | number: '1.2-2' }}</td>
+                <td class="num tabular" [class.is-up]="t.pnlPct >= 0" [class.is-down]="t.pnlPct < 0">
+                  {{ t.pnlPct >= 0 ? '+' : '' }}{{ t.pnlPct | number: '1.1-1' }}%
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ui-glass-card>
+  }
+</div>

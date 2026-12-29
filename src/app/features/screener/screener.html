@@ -1,0 +1,127 @@
+<div class="screener">
+  <header class="screener__header">
+    <div>
+      <h1>Screener</h1>
+      <p>Filter the covered stock universe by sector, valuation, profitability, and trend.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  <ui-glass-card title="Filters">
+    <div class="screener__filters">
+      <ui-field label="Sector">
+        <select [value]="sector()" (change)="sector.set($any($event.target).value)">
+          <option value="">Any sector</option>
+          @for (s of sectors().sectors; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </ui-field>
+
+      <ui-field label="Min price (₹)">
+        <input type="number" placeholder="e.g. 100" [value]="minPrice() ?? ''" (input)="minPrice.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Max price (₹)">
+        <input type="number" placeholder="e.g. 5000" [value]="maxPrice() ?? ''" (input)="maxPrice.set(toNum($event))" />
+      </ui-field>
+
+      <ui-field label="Min P/E">
+        <input type="number" placeholder="e.g. 10" [value]="minPe() ?? ''" (input)="minPe.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Max P/E">
+        <input type="number" placeholder="e.g. 40" [value]="maxPe() ?? ''" (input)="maxPe.set(toNum($event))" />
+      </ui-field>
+
+      <ui-field label="Min ROE (%)">
+        <input type="number" placeholder="e.g. 15" [value]="minRoe() ?? ''" (input)="minRoe.set(toNum($event))" />
+      </ui-field>
+
+      <div class="screener__trend-field">
+        <span class="screener__trend-label">Trend</span>
+        <ui-segmented [options]="trendOptions" [value]="trend()" (valueChange)="trend.set($event)" />
+      </div>
+    </div>
+
+    <div class="screener__actions">
+      <ui-button (click)="run()" [loading]="running()">Run screener</ui-button>
+      <ui-button variant="ghost" (click)="reset()">Reset</ui-button>
+
+      <div class="screener__save">
+        <input
+          type="text"
+          placeholder="Name this screener…"
+          class="screener__save-input"
+          [value]="screenerName()"
+          (input)="screenerName.set($any($event.target).value)"
+        />
+        <ui-button variant="secondary" (click)="save()">Save</ui-button>
+      </div>
+    </div>
+    @if (saveMessage()) {
+      <p class="screener__save-message">{{ saveMessage() }}</p>
+    }
+  </ui-glass-card>
+
+  @if (savedScreeners().length > 0) {
+    <ui-glass-card title="Saved screeners">
+      <ul class="screener__saved-list">
+        @for (saved of savedScreeners(); track saved.id) {
+          <li>
+            <button type="button" class="screener__saved-name" (click)="loadSaved(saved)">{{ saved.name }}</button>
+            <button type="button" class="screener__saved-remove" (click)="removeSaved(saved.id)" aria-label="Delete saved screener">
+              <ui-icon name="x" [size]="14" />
+            </button>
+          </li>
+        }
+      </ul>
+    </ui-glass-card>
+  }
+
+  <ui-glass-card [title]="'Results' + (results() ? ' (' + results()!.length + ')' : '')">
+    @if (results() === null || running()) {
+      <p class="screener__status">Running screener…</p>
+    } @else if (results()!.length === 0) {
+      <ui-empty-state icon="funnel" title="No matches" description="Try widening your filters — nothing in the sample universe matches this combination." />
+    } @else {
+      <table class="screener__table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Sector</th>
+            <th class="num">Price</th>
+            <th class="num">Change</th>
+            <th class="num">P/E</th>
+            <th class="num">ROE</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of results(); track row.symbol) {
+            <tr>
+              <td>
+                <a class="stock-row-link" routerLink="/fundamentals" [queryParams]="{ symbol: row.symbol, name: row.name, source: 'covered' }">
+                  <p class="screener__symbol">{{ row.symbol }}</p>
+                  <p class="screener__name">{{ row.name }}</p>
+                </a>
+              </td>
+              <td class="screener__sector">{{ row.sector }}</td>
+              <td class="num tabular">₹{{ row.price | number: '1.2-2' }}</td>
+              <td class="num tabular" [class.is-up]="row.changePct >= 0" [class.is-down]="row.changePct < 0">
+                {{ row.changePct > 0 ? '+' : '' }}{{ row.changePct | number: '1.2-2' }}%
+              </td>
+              <td class="num tabular">{{ row.pe | number: '1.1-1' }}</td>
+              <td class="num tabular">{{ row.roe | number: '1.1-1' }}%</td>
+              <td>
+                <ui-sparkline [data]="row.spark" [width]="68" [height]="26" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </ui-glass-card>
+</div>

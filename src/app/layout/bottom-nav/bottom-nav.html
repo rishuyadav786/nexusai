@@ -1,0 +1,8 @@
+<nav class="bottom-nav glass-panel--raised">
+  @for (item of items; track item.path) {
+    <a class="bottom-nav__item" [routerLink]="item.path" routerLinkActive="bottom-nav__item--active">
+      <ui-icon [name]="item.icon" [size]="20" />
+      <span>{{ item.label }}</span>
+    </a>
+  }
+</nav>

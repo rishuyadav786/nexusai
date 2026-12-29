@@ -1,0 +1,85 @@
+<div class="options-page">
+  <header class="options-page__header">
+    <div>
+      <h1>Options Analytics</h1>
+      <p>
+        Illustrative options chain — strikes, premiums, and greeks are computed with a simplified Black-Scholes model
+        over sample price history. There is no licensed derivatives data feed behind this; never treat these figures
+        as a real exchange chain.
+      </p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <ui-glass-card>
+    <ui-field label="Symbol">
+      <select [value]="symbol()" (change)="onSymbolChange($any($event.target).value)">
+        @for (s of stocks(); track s.symbol) {
+          <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+        }
+      </select>
+    </ui-field>
+  </ui-glass-card>
+
+  @if (!chain()) {
+    <ui-glass-card>
+      <ui-empty-state icon="percent" title="No chain data" description="Select a stock above to view its illustrative options chain." />
+    </ui-glass-card>
+  } @else {
+    <ui-glass-card [title]="chain()!.symbol + ' options chain'" [subtitle]="'Illustrative expiry: ' + (chain()!.expiry | date: 'mediumDate')">
+      <div card-actions>
+        <p class="options-page__meta tabular">
+          Spot ₹{{ chain()!.spot | number: '1.2-2' }} · IV {{ chain()!.impliedVolatility | number: '1.1-1' }}% · {{ chain()!.daysToExpiry }}d to expiry
+        </p>
+      </div>
+
+      <table class="options-page__table">
+        <thead>
+          <tr>
+            <th class="num">Call OI</th>
+            <th class="num">Call delta</th>
+            <th class="num">Call premium</th>
+            <th class="num strike-col">Strike</th>
+            <th class="num">Put premium</th>
+            <th class="num">Put delta</th>
+            <th class="num">Put OI</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of chain()!.strikes; track row.strike) {
+            <tr [class.options-page__row--atm]="row.strike === atmStrike()?.strike">
+              <td class="num tabular">{{ row.call.openInterest | number: '1.0-0' }}</td>
+              <td class="num tabular">{{ row.call.delta | number: '1.2-2' }}</td>
+              <td class="num tabular">₹{{ row.call.premium | number: '1.2-2' }}</td>
+              <td class="num tabular strike-col">₹{{ row.strike | number: '1.0-0' }}</td>
+              <td class="num tabular">₹{{ row.put.premium | number: '1.2-2' }}</td>
+              <td class="num tabular">{{ row.put.delta | number: '1.2-2' }}</td>
+              <td class="num tabular">{{ row.put.openInterest | number: '1.0-0' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </ui-glass-card>
+
+    <ui-glass-card title="Payoff diagram" subtitle="Single-leg payoff at expiry for the selected strike, before accounting for brokerage/taxes.">
+      <div class="options-page__payoff-controls">
+        <ui-segmented [options]="sideOptions" [value]="side()" (valueChange)="side.set($any($event))" />
+        <ui-field label="Strike">
+          <select [value]="selectedStrike() ?? ''" (change)="selectedStrike.set(+$any($event.target).value)">
+            @for (row of chain()!.strikes; track row.strike) {
+              <option [value]="row.strike">₹{{ row.strike }}</option>
+            }
+          </select>
+        </ui-field>
+        @if (breakeven(); as be) {
+          <p class="options-page__breakeven">Breakeven ≈ ₹{{ be | number: '1.2-2' }}</p>
+        }
+      </div>
+
+      <svg viewBox="0 0 600 160" preserveAspectRatio="none" class="options-page__payoff-svg">
+        <line x1="0" x2="600" y1="80" y2="80" stroke="var(--border-hairline)" stroke-width="1" />
+        <polyline [attr.points]="payoffPolyline()" fill="none" stroke="var(--accent-400)" stroke-width="2" />
+      </svg>
+    </ui-glass-card>
+  }
+</div>

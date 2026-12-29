@@ -1,0 +1,123 @@
+.risk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1000px;
+}
+
+.risk__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+
+  h1 {
+    font-size: 22px;
+  }
+  p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--text-tertiary);
+    max-width: 560px;
+  }
+}
+
+.risk__calc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.risk__calc-result {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.risk__calc-result > div {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.risk__result-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.risk__result-value {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.risk__concentration {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.risk__concentration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.risk__warning {
+  margin-top: var(--space-4);
+  font-size: 12.5px;
+  color: var(--status-warning);
+}
+
+.risk__status {
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.risk__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+    padding: 0 var(--space-2) var(--space-2);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 13px;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num {
+    text-align: right;
+  }
+}
+
+.risk__symbol {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .risk__calc-result {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

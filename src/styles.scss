@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles — NEXUS AI design system */
+@use './styles/tokens';
+@use './styles/base';
+@use './styles/glass';
+@use './styles/animations';
+@use './styles/buttons';

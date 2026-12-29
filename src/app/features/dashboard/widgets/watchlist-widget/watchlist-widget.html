@@ -1,0 +1,36 @@
+<ui-glass-card title="Watchlist">
+  <div card-actions>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </div>
+
+  @if (isEmpty()) {
+    <ui-empty-state icon="bookmark" title="No watchlist yet" description="Add a symbol to start watching it.">
+      <a routerLink="/watchlists" class="watchlist__link">Create a watchlist →</a>
+    </ui-empty-state>
+  } @else {
+    <ul class="watchlist">
+      @for (item of items(); track item.id) {
+        <li class="watchlist__item">
+          <a class="stock-row-link watchlist__info" routerLink="/fundamentals" [queryParams]="{ symbol: item.symbol, name: item.name, source: 'covered' }">
+            <p class="watchlist__symbol">{{ item.symbol }}</p>
+            <p class="watchlist__name">{{ item.name }}</p>
+          </a>
+          <div class="watchlist__price">
+            @if (item.price !== null) {
+              <p class="tabular">₹{{ item.price | number: '1.2-2' }}</p>
+              <p class="tabular" [class.is-up]="(item.changePct ?? 0) >= 0" [class.is-down]="(item.changePct ?? 0) < 0">
+                {{ (item.changePct ?? 0) > 0 ? '+' : '' }}{{ item.changePct | number: '1.2-2' }}%
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    <a routerLink="/watchlists" class="watchlist__link">Manage watchlists →</a>
+  }
+</ui-glass-card>

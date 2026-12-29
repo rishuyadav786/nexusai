@@ -1,0 +1,42 @@
+<div class="auth-card glass-panel--raised fade-in-up">
+  <h1>Welcome back</h1>
+  <p class="auth-card__subtitle">Sign in to your NEXUS AI workspace.</p>
+
+  @if (serverError()) {
+    <div class="auth-card__alert">
+      <ui-icon name="alert" [size]="15" />
+      {{ serverError() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-card__form">
+    <ui-field label="Email address" [error]="email.touched && email.invalid ? 'Enter a valid email address.' : null">
+      <ui-icon name="mail" [size]="16" />
+      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+    </ui-field>
+
+    <ui-field label="Password" [error]="password.touched && password.invalid ? 'Password must be at least 6 characters.' : null">
+      <ui-icon name="lock" [size]="16" />
+      <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="••••••••" autocomplete="current-password" />
+      <button type="button" class="auth-card__eye" (click)="showPassword.set(!showPassword())" tabindex="-1">
+        <ui-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="16" />
+      </button>
+    </ui-field>
+
+    <div class="auth-card__row">
+      <a routerLink="/forgot-password" class="auth-card__link">Forgot password?</a>
+    </div>
+
+    <ui-button type="submit" size="lg" [loading]="loading()" style="width: 100%">
+      Sign in
+    </ui-button>
+  </form>
+
+  <p class="auth-card__footer">
+    New to NEXUS AI? <a routerLink="/signup" class="auth-card__link">Create an account</a>
+  </p>
+
+  <p class="auth-card__demo-note">
+    Your account is real and backend-persisted. Market data is sourced from a live provider where configured and clearly labeled sample data otherwise — never treat either as investment advice.
+  </p>
+</div>

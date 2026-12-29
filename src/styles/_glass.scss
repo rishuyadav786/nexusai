@@ -1,0 +1,100 @@
+// =============================================================================
+// Glassmorphism utilities — the core iOS-style frosted surface
+// =============================================================================
+
+@mixin glass-surface($bg: var(--surface-1), $border: var(--border-hairline)) {
+  background: $bg;
+  border: 1px solid $border;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-panel {
+  @include glass-surface();
+  border-radius: var(--radius-lg);
+}
+
+.glass-panel--raised {
+  @include glass-surface(var(--surface-raised), var(--border-strong));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+.glass-pill {
+  @include glass-surface();
+  border-radius: var(--radius-pill);
+}
+
+// A thin frosted hairline divider that still reads as glass
+.glass-divider {
+  height: 1px;
+  background: var(--border-hairline);
+  border: none;
+}
+
+// =============================================================================
+// Aurora backdrop — fixed, blurred color blobs behind the glass UI.
+// Applied once at the root layout level.
+// =============================================================================
+.aurora-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--page-plane);
+
+  &::before,
+  &::after,
+  .aurora-blob {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: var(--aurora-opacity);
+    will-change: transform;
+  }
+
+  &::before {
+    width: 46vw;
+    height: 46vw;
+    top: -12vw;
+    left: -8vw;
+    background: var(--aurora-a);
+    animation: aurora-float-a 26s ease-in-out infinite;
+  }
+
+  &::after {
+    width: 38vw;
+    height: 38vw;
+    bottom: -10vw;
+    right: -6vw;
+    background: var(--aurora-b);
+    animation: aurora-float-b 32s ease-in-out infinite;
+  }
+
+  .aurora-blob {
+    width: 30vw;
+    height: 30vw;
+    top: 30%;
+    left: 40%;
+    background: var(--aurora-c);
+    animation: aurora-float-c 38s ease-in-out infinite;
+  }
+}
+
+// =============================================================================
+// Accent gradient text / glow helpers
+// =============================================================================
+.accent-gradient-text {
+  background: linear-gradient(135deg, var(--accent-400), var(--accent-secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-glow-ring {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-400) 50%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent-glow) 35%, transparent);
+}

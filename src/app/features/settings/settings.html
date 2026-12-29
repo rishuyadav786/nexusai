@@ -1,0 +1,67 @@
+<div class="settings">
+  <header class="settings__header">
+    <h1>Settings</h1>
+    <p>Personalize how NEXUS AI looks and behaves on this device.</p>
+  </header>
+
+  <ui-glass-card title="Profile">
+    <div class="settings__profile">
+      <ui-avatar [name]="auth.currentUser()?.name ?? 'Guest'" [size]="52" />
+      <div>
+        <p class="settings__profile-name">{{ auth.currentUser()?.name }}</p>
+        <p class="settings__profile-email">{{ auth.currentUser()?.email }}</p>
+      </div>
+    </div>
+  </ui-glass-card>
+
+  <ui-glass-card title="Appearance" subtitle="Dark is the default. Pick what's easiest on your eyes.">
+    <div class="settings__row">
+      <div>
+        <p class="settings__label">Theme</p>
+        <p class="settings__hint">Switch between dark, light, or follow your system setting.</p>
+      </div>
+      <ui-segmented [options]="themeOptions" [value]="theme.mode()" (valueChange)="setMode($event)" />
+    </div>
+
+    <hr class="glass-divider" />
+
+    <div class="settings__row">
+      <div>
+        <p class="settings__label">Accent color</p>
+        <p class="settings__hint">Used for highlights, charts, and active states.</p>
+      </div>
+      <div class="settings__swatches">
+        @for (opt of theme.accentOptions; track opt.id) {
+          <button
+            type="button"
+            class="settings__swatch"
+            [class.settings__swatch--active]="theme.accent() === opt.id"
+            [style.background]="opt.hex"
+            [title]="opt.label"
+            (click)="setAccent(opt.id)"
+          ></button>
+        }
+      </div>
+    </div>
+  </ui-glass-card>
+
+  <ui-glass-card title="Layout">
+    <div class="settings__row">
+      <div>
+        <p class="settings__label">Collapse sidebar by default</p>
+        <p class="settings__hint">Applies on desktop only.</p>
+      </div>
+      <ui-switch [checked]="layout.sidebarCollapsed()" (checkedChange)="layout.toggleSidebar()" />
+    </div>
+  </ui-glass-card>
+
+  <ui-glass-card title="Coming in later phases" subtitle="These preferences are designed but not wired up yet.">
+    <ul class="settings__future">
+      <li>Default market &amp; exchange</li>
+      <li>Preferred chart timeframe &amp; chart theme</li>
+      <li>Number formatting &amp; currency display</li>
+      <li>Notification channels (email, push, in-app)</li>
+      <li>Dashboard widget layout customization</li>
+    </ul>
+  </ui-glass-card>
+</div>

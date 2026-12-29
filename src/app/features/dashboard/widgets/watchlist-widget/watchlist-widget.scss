@@ -1,0 +1,64 @@
+.watchlist {
+  display: flex;
+  flex-direction: column;
+}
+
+.watchlist__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-hairline);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.watchlist__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.watchlist__symbol {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.watchlist__name {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watchlist__price {
+  text-align: right;
+  font-size: 12.5px;
+
+  p:first-child {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+}
+
+.is-up {
+  color: var(--gain);
+}
+.is-down {
+  color: var(--loss);
+}
+
+.watchlist__link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-400);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -1,0 +1,120 @@
+<div class="portfolio">
+  <header class="portfolio__header">
+    <div>
+      <h1>Portfolio</h1>
+      <p>Track holdings you've entered yourself, valued against {{ isLive() ? 'live market prices' : 'the sample market dataset' }}.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  @if (!isEmpty()) {
+    <ui-glass-card title="Summary">
+      <div class="portfolio__summary">
+        <div>
+          <p class="portfolio__value tabular">₹{{ currentValue() | number: '1.0-0' }}</p>
+          <p class="portfolio__pnl tabular" [class.is-up]="pnl() >= 0" [class.is-down]="pnl() < 0">
+            {{ pnl() >= 0 ? '+' : '' }}₹{{ pnl() | number: '1.0-0' }} ({{ pnlPct() >= 0 ? '+' : '' }}{{ pnlPct() | number: '1.1-1' }}%) ·
+            invested ₹{{ investedValue() | number: '1.0-0' }}
+          </p>
+        </div>
+        <ui-donut [data]="allocation()" />
+      </div>
+    </ui-glass-card>
+  }
+
+  <ui-glass-card title="Add a holding">
+    <div class="portfolio__add">
+      <ui-field label="Symbol">
+        <select [value]="symbol()" (change)="symbol.set($any($event.target).value)">
+          <option value="">Select a stock…</option>
+          @for (s of stocks(); track s.symbol) {
+            <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+          }
+        </select>
+      </ui-field>
+      <ui-field label="Quantity">
+        <input type="number" placeholder="e.g. 10" [value]="quantity() ?? ''" (input)="quantity.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Average price (₹)">
+        <input type="number" placeholder="e.g. 1400" [value]="avgPrice() ?? ''" (input)="avgPrice.set(toNum($event))" />
+      </ui-field>
+      <ui-button [loading]="adding()" (click)="addHolding()">Add holding</ui-button>
+    </div>
+    @if (addError()) {
+      <p class="portfolio__error">{{ addError() }}</p>
+    }
+  </ui-glass-card>
+
+  <ui-glass-card title="Holdings">
+    @if (isEmpty()) {
+      <ui-empty-state icon="briefcase" title="No holdings yet" description="Add a position above to start tracking your portfolio." />
+    } @else {
+      <table class="portfolio__table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th class="num">Qty</th>
+            <th class="num">Avg price</th>
+            <th class="num">LTP</th>
+            <th class="num">Current value</th>
+            <th class="num">P&amp;L</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of holdings(); track h.id) {
+            <tr>
+              <td>
+                <a class="stock-row-link" routerLink="/fundamentals" [queryParams]="{ symbol: h.symbol, name: h.name, source: 'covered' }">
+                  <p class="portfolio__symbol">{{ h.symbol }}</p>
+                  <p class="portfolio__name">{{ h.name }} · {{ h.sector }}</p>
+                </a>
+              </td>
+
+              @if (editingId() === h.id) {
+                <td class="num">
+                  <input type="number" class="portfolio__inline-input" [value]="editQuantity() ?? ''" (input)="editQuantity.set(toNum($event))" />
+                </td>
+                <td class="num">
+                  <input type="number" class="portfolio__inline-input" [value]="editAvgPrice() ?? ''" (input)="editAvgPrice.set(toNum($event))" />
+                </td>
+                <td class="num tabular">₹{{ h.currentPrice | number: '1.2-2' }}</td>
+                <td class="num tabular">—</td>
+                <td class="num tabular">—</td>
+                <td class="portfolio__row-actions">
+                  <button type="button" class="portfolio__icon-btn" (click)="saveEdit(h.id)" aria-label="Save">
+                    <ui-icon name="check" [size]="14" />
+                  </button>
+                  <button type="button" class="portfolio__icon-btn" (click)="cancelEdit()" aria-label="Cancel">
+                    <ui-icon name="x" [size]="14" />
+                  </button>
+                </td>
+              } @else {
+                <td class="num tabular">{{ h.quantity }}</td>
+                <td class="num tabular">₹{{ h.avgPrice | number: '1.2-2' }}</td>
+                <td class="num tabular">₹{{ h.currentPrice | number: '1.2-2' }}</td>
+                <td class="num tabular">₹{{ h.currentValue | number: '1.0-0' }}</td>
+                <td class="num tabular" [class.is-up]="h.pnl >= 0" [class.is-down]="h.pnl < 0">
+                  {{ h.pnl >= 0 ? '+' : '' }}₹{{ h.pnl | number: '1.0-0' }}
+                  <span class="portfolio__pnl-pct">({{ h.pnlPct >= 0 ? '+' : '' }}{{ h.pnlPct | number: '1.1-1' }}%)</span>
+                </td>
+                <td class="portfolio__row-actions">
+                  <button type="button" class="portfolio__icon-btn" (click)="startEdit(h)" aria-label="Edit">
+                    <ui-icon name="gear" [size]="14" />
+                  </button>
+                  <button type="button" class="portfolio__icon-btn portfolio__icon-btn--danger" (click)="remove(h.id)" aria-label="Remove">
+                    <ui-icon name="x" [size]="14" />
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </ui-glass-card>
+</div>

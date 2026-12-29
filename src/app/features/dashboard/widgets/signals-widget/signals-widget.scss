@@ -1,0 +1,39 @@
+.signals {
+  display: flex;
+  flex-direction: column;
+}
+
+.signals__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-hairline);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.signals__symbol {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.signals__name {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.signals__link {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-400);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

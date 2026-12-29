@@ -1,0 +1,45 @@
+<div class="charts">
+  <header class="charts__header">
+    <div>
+      <h1>Charts</h1>
+      <p>Daily candlestick history for the covered stock universe, with volume.</p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <ui-glass-card>
+    <div class="charts__controls">
+      <ui-field label="Symbol">
+        <select [value]="symbol()" (change)="onSymbolChange($any($event.target).value)">
+          @for (s of stocks(); track s.symbol) {
+            <option [value]="s.symbol">{{ s.symbol }} — {{ s.name }}</option>
+          }
+        </select>
+      </ui-field>
+      <ui-segmented [options]="rangeOptions" [value]="range()" (valueChange)="range.set($event)" />
+    </div>
+  </ui-glass-card>
+
+  @if (!selectedStock()) {
+    <ui-glass-card>
+      <ui-empty-state icon="candles" title="No data" description="Select a stock above to view its chart." />
+    </ui-glass-card>
+  } @else {
+    <ui-glass-card [title]="selectedStock()!.name + ' (' + selectedStock()!.symbol + ')'" [subtitle]="selectedStock()!.sector">
+      <div card-actions>
+        @if (latestCandle(); as c) {
+          <p class="charts__latest tabular">
+            O {{ c.open | number: '1.2-2' }} · H {{ c.high | number: '1.2-2' }} · L {{ c.low | number: '1.2-2' }} · C
+            <span [class.is-up]="c.close >= c.open" [class.is-down]="c.close < c.open">{{ c.close | number: '1.2-2' }}</span>
+          </p>
+        }
+      </div>
+
+      @if (visibleCandles().length === 0) {
+        <ui-empty-state icon="candles" title="No candle data" description="This symbol has no price history available." />
+      } @else {
+        <app-candlestick-chart [data]="visibleCandles()" />
+      }
+    </ui-glass-card>
+  }
+</div>

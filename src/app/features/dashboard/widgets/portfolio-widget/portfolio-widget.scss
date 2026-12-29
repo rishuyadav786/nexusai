@@ -1,0 +1,31 @@
+.portfolio-widget__value {
+  font-size: 26px;
+  font-weight: 700;
+  font-family: var(--font-display);
+}
+
+.portfolio-widget__pnl {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 2px;
+  margin-bottom: var(--space-4);
+}
+
+.is-up {
+  color: var(--gain);
+}
+.is-down {
+  color: var(--loss);
+}
+
+.portfolio-widget__link {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-400);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

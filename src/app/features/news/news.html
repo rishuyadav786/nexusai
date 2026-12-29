@@ -1,0 +1,49 @@
+<div class="news-page">
+  <header class="news-page__header">
+    <div>
+      <h1>News Intelligence</h1>
+      <p>Headlines tagged with sentiment across the covered stock universe.</p>
+    </div>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </header>
+
+  <ui-glass-card>
+    <div class="news-page__filters">
+      <input
+        type="text"
+        class="news-page__search"
+        placeholder="Search headline, symbol, or source…"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+      />
+      <ui-segmented [options]="sentimentOptions" [value]="sentiment()" (valueChange)="sentiment.set($event)" />
+    </div>
+  </ui-glass-card>
+
+  <ui-glass-card [title]="'Headlines (' + filtered().length + ')'">
+    @if (filtered().length === 0) {
+      <ui-empty-state icon="newspaper" title="No matching news" description="Try a different search term or sentiment filter." />
+    } @else {
+      <ul class="news-page__list">
+        @for (item of filtered(); track item.id) {
+          <li class="news-page__item">
+            <div class="news-page__row">
+              <ui-badge [tone]="tone(item.sentiment)">{{ item.sentiment }}</ui-badge>
+              @if (item.symbol) {
+                <span class="news-page__symbol">{{ item.symbol }}</span>
+              }
+              <span class="news-page__time">{{ item.publishedAt | date: 'MMM d, h:mm a' }}</span>
+            </div>
+            <p class="news-page__headline">{{ item.headline }}</p>
+            <p class="news-page__summary">{{ item.summary }}</p>
+            <p class="news-page__source">{{ item.source }}</p>
+          </li>
+        }
+      </ul>
+    }
+  </ui-glass-card>
+</div>

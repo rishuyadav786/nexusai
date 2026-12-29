@@ -1,0 +1,214 @@
+<div class="landing">
+  <!-- ======================= NAV ======================= -->
+  <header class="lnav glass-pill">
+    <a routerLink="/" class="lnav__brand">
+      <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+        <path d="M4 18V9l8-5 8 5v9l-8 5-8-5z" stroke="var(--accent-400)" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M8 11.5l4-2.2 4 2.2v4.3l-4 2.2-4-2.2z" fill="var(--accent-400)" opacity="0.85" />
+      </svg>
+      <span>NEXUS <strong>AI</strong></span>
+    </a>
+    <nav class="lnav__links">
+      <a href="#features">Features</a>
+      <a href="#intelligence">Intelligence</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lnav__actions">
+      <a routerLink="/login" class="lnav__login">Log in</a>
+      <a routerLink="/signup" class="lnav__cta">Get started</a>
+    </div>
+  </header>
+
+  <!-- ======================= HERO ======================= -->
+  <section class="hero">
+    <div class="hero__copy">
+      <span class="hero__badge glass-pill">
+        <ui-icon name="sparkles" [size]="13" />
+        AI-powered · Built for NSE &amp; BSE
+      </span>
+      <h1>
+        Your market.<br />
+        <span class="accent-gradient-text">Your intelligence.</span><br />
+        Your decisions.
+      </h1>
+      <p class="hero__sub">
+        NEXUS AI fuses technical research, fundamentals, news sentiment, and explainable AI signals into one
+        glass-clear trading terminal — for everyday Indian investors and traders, multi-market-ready from day one.
+      </p>
+      <div class="hero__ctas">
+        <a routerLink="/signup" class="ui-btn ui-btn--primary ui-btn--lg">Start free</a>
+        <a href="#features" class="ui-btn ui-btn--secondary ui-btn--lg">See what's inside</a>
+      </div>
+      <div class="hero__tags">
+        <span><ui-icon name="check" [size]="14" /> No real trades placed</span>
+        <span><ui-icon name="check" [size]="14" /> Paper trading first</span>
+        <span><ui-icon name="check" [size]="14" /> Explainable AI, not black boxes</span>
+      </div>
+    </div>
+
+    <div class="hero__preview glass-panel--raised fade-in-up">
+      <div class="hero__preview-head">
+        <span class="hero__preview-dot"></span>
+        <span class="hero__preview-dot"></span>
+        <span class="hero__preview-dot"></span>
+        <span class="hero__preview-title">NEXUS AI · Dashboard preview</span>
+      </div>
+      <div class="hero__preview-strip">
+        @for (v of [1,2,3]; track v) {
+          <div class="hero__preview-chip"></div>
+        }
+      </div>
+      <div class="hero__preview-grid">
+        <div class="hero__preview-chart"></div>
+        <div class="hero__preview-side">
+          <div class="hero__preview-signal">
+            <ui-badge tone="good">BUY</ui-badge>
+            <span>Confidence 74%</span>
+          </div>
+          <div class="hero__preview-bar"></div>
+          <div class="hero__preview-bar"></div>
+          <div class="hero__preview-bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= FEATURES ======================= -->
+  <section class="section" id="features">
+    <div class="section__head">
+      <h2>One terminal, every research layer</h2>
+      <p>Not a basic ticker dashboard — a full research and trading-intelligence stack.</p>
+    </div>
+    <div class="features-grid">
+      @for (f of features; track f.title) {
+        <div class="feature-card glass-panel">
+          <div class="feature-card__icon">
+            <ui-icon [name]="f.icon" [size]="20" />
+          </div>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.description }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ======================= AI INTELLIGENCE ======================= -->
+  <section class="section intelligence" id="intelligence">
+    <div class="intelligence__copy">
+      <span class="section__eyebrow">Multi-layer AI engine</span>
+      <h2>Signals you can actually explain</h2>
+      <p>
+        Every AI assessment combines five independent layers of analysis — never a single model guessing in the dark.
+        When data is incomplete, we say so instead of forcing a confident-sounding answer.
+      </p>
+      <ul class="intelligence__list">
+        @for (item of aiChecklist; track item) {
+          <li>
+            <ui-icon name="check" [size]="15" />
+            {{ item }}
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="intelligence__card glass-panel--raised">
+      <p class="intelligence__card-label">Illustrative example — not a live recommendation</p>
+      <div class="intelligence__card-head">
+        <div>
+          <p class="intelligence__symbol">TATAMOTORS</p>
+          <p class="intelligence__name">Tata Motors Ltd</p>
+        </div>
+        <ui-badge tone="good">BUY</ui-badge>
+      </div>
+      <div class="intelligence__scores">
+        <div><span>Technical</span><strong>81</strong></div>
+        <div><span>Fundamental</span><strong>68</strong></div>
+        <div><span>Sentiment</span><strong>72</strong></div>
+        <div><span>Risk</span><strong>54</strong></div>
+      </div>
+      <p class="intelligence__confidence">Confidence <strong>74%</strong> · based on 5 analysis layers</p>
+    </div>
+  </section>
+
+  <!-- ======================= PRICING ======================= -->
+  <section class="section" id="pricing">
+    <div class="section__head">
+      <h2>Start free. Grow into Pro.</h2>
+      <p>Paid tiers are still being finalized — the free tier is fully usable today.</p>
+    </div>
+    <div class="pricing-grid">
+      @for (tier of pricing; track tier.name) {
+        <div class="pricing-card glass-panel" [class.pricing-card--highlight]="tier.highlighted">
+          @if (tier.highlighted) {
+            <span class="pricing-card__ribbon">Most popular</span>
+          }
+          <h3>{{ tier.name }}</h3>
+          <p class="pricing-card__tagline">{{ tier.tagline }}</p>
+          <p class="pricing-card__price">{{ tier.price }}</p>
+          <ul class="pricing-card__features">
+            @for (f of tier.features; track f) {
+              <li><ui-icon name="check" [size]="14" />{{ f }}</li>
+            }
+          </ul>
+          @if (tier.ctaLink) {
+            <a [routerLink]="tier.ctaLink" class="ui-btn ui-btn--primary" style="width: 100%; margin-top: auto;">{{ tier.cta }}</a>
+          } @else {
+            <button type="button" class="ui-btn ui-btn--secondary" style="width: 100%; margin-top: auto;" disabled>{{ tier.cta }}</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ======================= FAQ ======================= -->
+  <section class="section" id="faq">
+    <div class="section__head">
+      <h2>Frequently asked questions</h2>
+    </div>
+    <div class="faq-list">
+      @for (faq of faqs; track faq.question; let i = $index) {
+        <div class="faq-item glass-panel" [class.faq-item--open]="openFaq() === i">
+          <button type="button" class="faq-item__q" (click)="toggleFaq(i)">
+            {{ faq.question }}
+            <ui-icon name="chevron-down" [size]="16" />
+          </button>
+          @if (openFaq() === i) {
+            <p class="faq-item__a">{{ faq.answer }}</p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ======================= CTA ======================= -->
+  <section class="closing-cta glass-panel--raised">
+    <h2>Ready to trade with a clearer head?</h2>
+    <p>Create a free workspace — no card, no live trading, no risk.</p>
+    <a routerLink="/signup" class="ui-btn ui-btn--primary ui-btn--lg">Create your account</a>
+  </section>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="lfooter">
+    <div class="lfooter__brand">
+      <span>NEXUS <strong>AI</strong></span>
+      <p>AI-powered · Multi-market ready · Desktop + Mobile</p>
+    </div>
+    <div class="lfooter__cols">
+      <div>
+        <p class="lfooter__col-title">Product</p>
+        <a href="#features">Features</a>
+        <a href="#intelligence">AI engine</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div>
+        <p class="lfooter__col-title">Account</p>
+        <a routerLink="/login">Log in</a>
+        <a routerLink="/signup">Sign up</a>
+      </div>
+    </div>
+    <p class="lfooter__legal">
+      © 2026 NEXUS AI. Demo environment for product development — not investment advice, and no real trades are placed.
+    </p>
+  </footer>
+</div>

@@ -1,0 +1,46 @@
+<aside class="sidebar" [class.sidebar--collapsed]="layout.sidebarCollapsed()">
+  <div class="sidebar__brand">
+    <span class="sidebar__logo">
+      <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+        <path d="M4 18V9l8-5 8 5v9l-8 5-8-5z" stroke="var(--accent-400)" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M8 11.5l4-2.2 4 2.2v4.3l-4 2.2-4-2.2z" fill="var(--accent-400)" opacity="0.85" />
+      </svg>
+    </span>
+    @if (!layout.sidebarCollapsed()) {
+      <span class="sidebar__wordmark">NEXUS <span>AI</span></span>
+    }
+  </div>
+
+  <nav class="sidebar__nav">
+    @for (group of groups; track group.label) {
+      <div class="sidebar__group">
+        @if (!layout.sidebarCollapsed()) {
+          <p class="sidebar__group-label">{{ group.label }}</p>
+        }
+        @for (item of group.items; track item.path) {
+          <a
+            class="sidebar__link"
+            [routerLink]="item.path"
+            routerLinkActive="sidebar__link--active"
+            [title]="layout.sidebarCollapsed() ? item.label : ''"
+          >
+            <ui-icon [name]="item.icon" [size]="19" />
+            @if (!layout.sidebarCollapsed()) {
+              <span>{{ item.label }}</span>
+              @if (item.comingSoon) {
+                <span class="sidebar__soon">Soon</span>
+              }
+            }
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <button type="button" class="sidebar__collapse" (click)="layout.toggleSidebar()">
+    <ui-icon [name]="layout.sidebarCollapsed() ? 'chevron-right' : 'chevron-left'" [size]="16" />
+    @if (!layout.sidebarCollapsed()) {
+      <span>Collapse</span>
+    }
+  </button>
+</aside>

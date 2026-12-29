@@ -1,0 +1,23 @@
+<div class="market-strip-wrap">
+  <div class="market-strip-wrap__badge">
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </div>
+  <div class="market-strip">
+    @for (idx of indices(); track idx.symbol) {
+      <div class="market-strip__item glass-panel">
+        <div class="market-strip__meta">
+          <p class="market-strip__name">{{ idx.name }}</p>
+          <p class="market-strip__value tabular">{{ idx.value | number: '1.2-2' }}</p>
+          <p class="market-strip__change tabular" [class.is-up]="idx.trend === 'up'" [class.is-down]="idx.trend === 'down'">
+            {{ idx.change > 0 ? '+' : '' }}{{ idx.change | number: '1.2-2' }} ({{ idx.changePct > 0 ? '+' : '' }}{{ idx.changePct | number: '1.2-2' }}%)
+          </p>
+        </div>
+        <ui-sparkline [data]="idx.spark" [width]="64" [height]="30" />
+      </div>
+    }
+  </div>
+</div>

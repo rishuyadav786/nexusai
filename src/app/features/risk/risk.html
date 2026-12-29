@@ -1,0 +1,99 @@
+<div class="risk">
+  <header class="risk__header">
+    <div>
+      <h1>Risk Management</h1>
+      <p>Position sizing, portfolio concentration, and illustrative volatility — not investment advice.</p>
+    </div>
+    <ui-demo-badge />
+  </header>
+
+  <ui-glass-card title="Position size calculator">
+    <div class="risk__calc">
+      <ui-field label="Account capital (₹)">
+        <input type="number" [value]="capital() ?? ''" (input)="capital.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Risk per trade (%)">
+        <input type="number" step="0.1" [value]="riskPct() ?? ''" (input)="riskPct.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Entry price (₹)">
+        <input type="number" [value]="entryPrice() ?? ''" (input)="entryPrice.set(toNum($event))" />
+      </ui-field>
+      <ui-field label="Stop-loss price (₹)">
+        <input type="number" [value]="stopPrice() ?? ''" (input)="stopPrice.set(toNum($event))" />
+      </ui-field>
+    </div>
+
+    <div class="risk__calc-result">
+      <div>
+        <p class="risk__result-label">Risk amount</p>
+        <p class="risk__result-value">₹{{ riskAmount() | number: '1.0-0' }}</p>
+      </div>
+      <div>
+        <p class="risk__result-label">Suggested quantity</p>
+        <p class="risk__result-value">{{ suggestedQty() }}</p>
+      </div>
+      <div>
+        <p class="risk__result-label">Position value</p>
+        <p class="risk__result-value">₹{{ positionValue() | number: '1.0-0' }}</p>
+      </div>
+      <div>
+        <p class="risk__result-label">% of capital</p>
+        <p class="risk__result-value">{{ positionPctOfCapital() | number: '1.1-1' }}%</p>
+      </div>
+    </div>
+  </ui-glass-card>
+
+  @if (!loading() && holdings().length === 0) {
+    <ui-glass-card>
+      <ui-empty-state icon="shield" title="No portfolio data" description="Add holdings on the Portfolio page to see concentration and volatility analysis here." />
+    </ui-glass-card>
+  } @else if (!loading()) {
+    <ui-glass-card title="Portfolio concentration">
+      <div class="risk__concentration">
+        <div class="risk__concentration-row">
+          <span>Largest single holding</span>
+          <ui-badge [tone]="concentrationTone(largestHoldingPct())">
+            {{ largestHolding()?.symbol }} · {{ largestHoldingPct() | number: '1.1-1' }}%
+          </ui-badge>
+        </div>
+        <div class="risk__concentration-row">
+          <span>Largest sector exposure</span>
+          <ui-badge [tone]="concentrationTone(largestSectorPct())">
+            {{ sectorConcentration()[0]?.sector }} · {{ largestSectorPct() | number: '1.1-1' }}%
+          </ui-badge>
+        </div>
+      </div>
+
+      @if (largestHoldingPct() >= 25 || largestSectorPct() >= 40) {
+        <p class="risk__warning">Your portfolio is concentrated — consider diversifying across more stocks or sectors.</p>
+      }
+    </ui-glass-card>
+
+    <ui-glass-card title="Illustrative volatility" subtitle="Annualized volatility and max drawdown computed from sample price history for your top holdings. Simplified — ignores correlation between positions.">
+      @if (volatilityLoading()) {
+        <p class="risk__status">Computing…</p>
+      } @else {
+        <table class="risk__table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th class="num">Weight</th>
+              <th class="num">Ann. volatility</th>
+              <th class="num">Max drawdown</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of volatility(); track row.symbol) {
+              <tr>
+                <td class="risk__symbol">{{ row.symbol }}</td>
+                <td class="num tabular">{{ row.weightPct | number: '1.1-1' }}%</td>
+                <td class="num tabular">{{ row.annualizedVolPct | number: '1.1-1' }}%</td>
+                <td class="num tabular">{{ row.maxDrawdownPct | number: '1.1-1' }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ui-glass-card>
+  }
+</div>

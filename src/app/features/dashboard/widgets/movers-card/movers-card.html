@@ -1,0 +1,45 @@
+<ui-glass-card title="Market movers">
+  <div card-actions>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </div>
+
+  <div class="movers-card__header">
+    <ui-segmented [options]="tabs" [value]="activeTab()" (valueChange)="activeTab.set($event)" />
+  </div>
+
+  <table class="movers-card__table">
+    <thead>
+      <tr>
+        <th>Symbol</th>
+        <th>Sector</th>
+        <th class="num">Price</th>
+        <th class="num">Change</th>
+        <th>Trend</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.symbol) {
+        <tr>
+          <td>
+            <a class="stock-row-link" routerLink="/fundamentals" [queryParams]="{ symbol: row.symbol, name: row.name, source: 'covered' }">
+              <p class="movers-card__symbol">{{ row.symbol }}</p>
+              <p class="movers-card__name">{{ row.name }}</p>
+            </a>
+          </td>
+          <td class="movers-card__sector">{{ row.sector }}</td>
+          <td class="num tabular">₹{{ row.price | number: '1.2-2' }}</td>
+          <td class="num tabular" [class.is-up]="row.changePct >= 0" [class.is-down]="row.changePct < 0">
+            {{ row.changePct > 0 ? '+' : '' }}{{ row.changePct | number: '1.2-2' }}%
+          </td>
+          <td>
+            <ui-sparkline [data]="row.spark" [width]="68" [height]="26" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ui-glass-card>

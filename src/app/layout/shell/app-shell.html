@@ -1,0 +1,17 @@
+<div class="shell">
+  @if (!layout.isMobile()) {
+    <app-sidebar />
+  }
+
+  <div class="shell__main">
+    <app-topbar />
+    <main class="shell__content" [class.shell__content--mobile]="layout.isMobile()">
+      <router-outlet />
+    </main>
+  </div>
+
+  @if (layout.isMobile()) {
+    <app-bottom-nav />
+    <app-mobile-drawer />
+  }
+</div>

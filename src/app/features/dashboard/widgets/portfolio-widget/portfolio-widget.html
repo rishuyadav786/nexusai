@@ -1,0 +1,24 @@
+<ui-glass-card title="Portfolio">
+  <div card-actions>
+    @if (isLive()) {
+      <ui-live-badge />
+    } @else {
+      <ui-demo-badge />
+    }
+  </div>
+
+  @if (isEmpty()) {
+    <ui-empty-state icon="briefcase" title="No holdings yet" description="Add a position to start tracking your portfolio.">
+      <a routerLink="/portfolio" class="portfolio-widget__link">Add your first holding →</a>
+    </ui-empty-state>
+  } @else {
+    <p class="portfolio-widget__value tabular">₹{{ currentValue() | number: '1.0-0' }}</p>
+    <p class="portfolio-widget__pnl tabular" [class.is-up]="pnl() >= 0" [class.is-down]="pnl() < 0">
+      {{ pnl() >= 0 ? '+' : '' }}₹{{ pnl() | number: '1.0-0' }} ({{ pnlPct() >= 0 ? '+' : '' }}{{ pnlPct() | number: '1.1-1' }}%) overall
+    </p>
+
+    <ui-donut [data]="allocation()" />
+
+    <a routerLink="/portfolio" class="portfolio-widget__link">View full portfolio →</a>
+  }
+</ui-glass-card>
