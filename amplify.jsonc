@@ -1,0 +1,9 @@
+{
+  "name": "nexusai",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist/nexusai/browser"
+  },
+  "spa_fallback": "/index.html"
+}
